@@ -39,6 +39,8 @@ namespace AutoTrader
         int GetMerchantItemRosterSize();
         List<string> GetLocks();
         bool IsItemLocked();
+        void RefreshQuestGoods();
+        bool IsItemQuestGood();
         bool IsItemTradeGood();
         int GetItemAmount();
         int GetItemAmountInPlayerRoster();

@@ -1,5 +1,9 @@
 # AutoTrader changelog (2026-10-14)
 
+## v1.6.0 (2026-12-01)
+- **Quest goods:** AutoTrader no longer sells goods that an active quest asks you to bring, such as grain for a village headman, a herd to deliver, horses for a lord, tools or crafting materials for a village, supplies for an army, or weapons for a gang leader. It also covers items that quests from DLCs and other mods hold on to. The whole stack is kept while the quest is active. Turn it off with the new "Keep goods for active quests" option under Selling on the Trading tab (on by default, saved in profiles).
+- **Quest items:** items the game marks as quest items are always skipped when selling. The game never lets them be sold, so AutoTrader no longer tries to.
+
 ## v1.5.1 (2026-11-19)
 - **Translations:** every text AutoTrader shows (menu options, the settings screen, messages) can now be translated. The mod's language files were never loaded before, so edits to `module_strings.xml` had no effect. A new `language_data.xml` registers them, and translations go in their own language folder. See `TRANSLATING.md`.
 - **Messages:** the startup message, the game version warning and the trade error message are now whole sentences with placeholders, so translations can use their own word order.
