@@ -17,6 +17,7 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.Inventory;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Localization;
+using TaleWorlds.ObjectSystem;
 
 namespace AutoTrader
 {
@@ -283,8 +284,12 @@ namespace AutoTrader
             // Any item a quest holds on to, from the game, DLCs or other mods. Rewards are only handed out at the end.
             foreach (var field in GetQuestItemFields(type))
             {
-                if (field.GetValue(quest) is ItemObject item)
+                var value = field.GetValue(quest);
+                if (value is ItemObject item)
                     _questGoods.Add(item);
+                // Some mods keep the item's id instead, e.g. "_itemId"
+                else if (value is string itemId && !string.IsNullOrEmpty(itemId))
+                    AddQuestGood(MBObjectManager.Instance?.GetObject<ItemObject>(itemId));
             }
 
             // Quests that ask for goods without holding the item
@@ -323,8 +328,11 @@ namespace AutoTrader
             {
                 foreach (var field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
-                    var name = field.Name.ToLowerInvariant();
-                    if (field.FieldType == typeof(ItemObject) && !name.Contains("reward") && !name.Contains("exchange"))
+                    var name = field.Name.ToLowerInvariant().Replace("_", "");
+                    if (name.Contains("reward") || name.Contains("exchange"))
+                        continue;
+                    if (field.FieldType == typeof(ItemObject)
+                        || (field.FieldType == typeof(string) && name.Contains("itemid")))
                         fields.Add(field);
                 }
             }

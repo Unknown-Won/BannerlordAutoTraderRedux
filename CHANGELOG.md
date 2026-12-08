@@ -1,5 +1,8 @@
 # AutoTrader changelog (2026-10-14)
 
+## v1.6.0.1 (2026-12-08)
+- **Quest goods from mods:** "Keep goods for active quests" now also covers quests that name the requested item by its id, as some mods' delivery quests do.
+
 ## v1.6.0 (2026-12-01)
 - **Quest goods:** AutoTrader no longer sells goods that an active quest asks you to bring, such as grain for a village headman, a herd to deliver, horses for a lord, tools or crafting materials for a village, supplies for an army, or weapons for a gang leader. It also covers items that quests from DLCs and other mods hold on to. The whole stack is kept while the quest is active. Turn it off with the new "Keep goods for active quests" option under Selling on the Trading tab (on by default, saved in profiles).
 - **Quest items:** items the game marks as quest items are always skipped when selling. The game never lets them be sold, so AutoTrader no longer tries to.
