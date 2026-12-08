@@ -96,6 +96,7 @@ namespace AutoTrader
             _boughtItems = new List<string>();
             _priceCache = new Dictionary<string, PriceInfo>();
             _availableMerchantGold = _logicConnector.GetMerchantGold();
+            _logicConnector.RefreshQuestGoods();
 
             // Set trading state
             IsTradingActive = true;

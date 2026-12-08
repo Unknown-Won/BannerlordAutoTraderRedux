@@ -48,6 +48,7 @@ namespace AutoTrader
 		private string _sellFromBothRostersText;
 		private string _sellSmithingText;
 		private string _keepSmeltingText;
+		private string _keepQuestGoodsText;
 		private string _resupplyHardwoodText;
 		private string _mountTroopsText;
 		private string _mountTroopsWarText;
@@ -109,6 +110,7 @@ namespace AutoTrader
 		private bool _sellFromBothRostersValue;
 		private bool _sellSmithingValue;
 		private bool _keepSmeltingValue;
+		private bool _keepQuestGoodsValue;
 		private bool _resupplyHardwoodValue;
 		private bool _mountTroopsValue;
 		private bool _mountTroopsWarValue;
@@ -230,6 +232,7 @@ namespace AutoTrader
 			this._sellFromBothRostersText = new TextObject("{=ATSellFromBothRosters}Ports: also sell from the other inventory", null).ToString();
 			this._sellSmithingText = new TextObject("{=ATSellSmithing}Sell charcoal and ingots", null).ToString();
 			this._keepSmeltingText = new TextObject("{=ATKeepSmelting}Keep smeltable weapons", null).ToString();
+			this._keepQuestGoodsText = new TextObject("{=ATKeepQuestGoods}Keep goods for active quests", null).ToString();
 			this._resupplyHardwoodText = new TextObject("{=ATResupplyHardwood}Resupply hardwood to 'hardwood to keep' value", null).ToString();
 			this._mountTroopsText = new TextObject("{=ATMountTroops}Buy and keep riding horses for troops on foot", null).ToString();
 			this._mountTroopsWarText = new TextObject("{=ATMountTroopsWar}Buy and keep war mounts for troops on foot", null).ToString();
@@ -297,6 +300,7 @@ namespace AutoTrader
 			this._sellFromBothRostersValue = AutoTraderConfig.SellFromBothRostersValue;
 			this._sellSmithingValue = AutoTraderConfig.SellSmithingValue;
 			this._keepSmeltingValue = AutoTraderConfig.KeepSmeltingValue;
+			this._keepQuestGoodsValue = AutoTraderConfig.KeepQuestGoodsValue;
 			this._resupplyHardwoodValue = AutoTraderConfig.ResupplyHardwoodValue;
 			this._mountTroopsValue = AutoTraderConfig.MountTroopsValue;
 			this._mountTroopsWarValue = AutoTraderConfig.MountTroopsWarValue;
@@ -397,6 +401,7 @@ namespace AutoTrader
 			AutoTraderConfig.SellFromBothRostersValue = this.SellFromBothRostersValue;
 			AutoTraderConfig.SellSmithingValue = this.SellSmithingValue;
 			AutoTraderConfig.KeepSmeltingValue = this.KeepSmeltingValue;
+			AutoTraderConfig.KeepQuestGoodsValue = this.KeepQuestGoodsValue;
 			AutoTraderConfig.ResupplyHardwoodValue = this.ResupplyHardwoodValue;
 			AutoTraderConfig.MountTroopsValue = this.MountTroopsValue;
 			AutoTraderConfig.MountTroopsWarValue = this.MountTroopsWarValue;
@@ -506,6 +511,7 @@ namespace AutoTrader
 			this.SellFromBothRostersValue = true;
 			this.SellSmithingValue = true;
 			this.KeepSmeltingValue = true;
+			this.KeepQuestGoodsValue = true;
 			this.ResupplyHardwoodValue = true;
 			this.MountTroopsValue = true;
 			this.MountTroopsWarValue = false;
@@ -1020,6 +1026,15 @@ namespace AutoTrader
 		}
 
 		[DataSourceProperty]
+		public string KeepQuestGoodsText
+		{
+			get
+			{
+				return this._keepQuestGoodsText;
+			}
+		}
+
+		[DataSourceProperty]
 		public string TradeHorsesText
 		{
 			get
@@ -1225,6 +1240,23 @@ namespace AutoTrader
 				{
 					this._keepSmeltingValue = value;
 					base.OnPropertyChanged("KeepSmeltingValue");
+				}
+			}
+		}
+
+		[DataSourceProperty]
+		public bool KeepQuestGoodsValue
+		{
+			get
+			{
+				return this._keepQuestGoodsValue;
+			}
+			set
+			{
+				if (value != this._keepQuestGoodsValue)
+				{
+					this._keepQuestGoodsValue = value;
+					base.OnPropertyChanged("KeepQuestGoodsValue");
 				}
 			}
 		}

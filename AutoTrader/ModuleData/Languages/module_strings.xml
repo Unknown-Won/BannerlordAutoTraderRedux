@@ -59,6 +59,7 @@
     <string id="ATSellFromBothRosters" text="Ports: also sell from the other inventory" />
     <string id="ATSellSmithing" text="Sell charcoal and ingots" />
     <string id="ATKeepSmelting" text="Keep smeltable weapons" />
+    <string id="ATKeepQuestGoods" text="Keep goods for active quests" />
     <string id="ATResupplyHardwood" text="Resupply hardwood to 'hardwood to keep' value" />
     <string id="ATMountTroops" text="Buy and keep riding horses for troops on foot" />
     <string id="ATMountTroopsWar" text="Buy and keep war mounts for troops on foot" />
