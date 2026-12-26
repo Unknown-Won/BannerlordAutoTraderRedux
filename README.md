@@ -30,6 +30,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md). Highlights:
 - Profit uses the average of the 5 best sell prices in range (straight-line distance), counting towns only, so villages no longer skew prices.
 - New "Minimum profit per 10 weight" and "Buy anyway if profit per item is at least" sliders.
 - Sells the best deals first and won't sell below what you paid unless no better market is in range.
+- Keeps goods your active quests ask for, such as grain for a headman or horses for a lord (can be turned off).
 
 **Horses and herding**
 - Every animal purchase respects the game's own herd formula.

@@ -17,6 +17,7 @@ using TaleWorlds.CampaignSystem.ViewModelCollection.Inventory;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Localization;
+using TaleWorlds.ObjectSystem;
 
 namespace AutoTrader
 {
@@ -240,6 +241,135 @@ namespace AutoTrader
             var itemStringId = GetElementKey(_currentItemRosterElement.EquipmentElement);
             AutoTraderHelpers.PrintDebugMessage(" - IsLocked: " + locks.Contains(itemStringId).ToString());
             return locks.Contains(itemStringId);
+        }
+
+        // Goods that ongoing quests ask the player to bring, collected once per trade
+        private readonly HashSet<ItemObject> _questGoods = new HashSet<ItemObject>();
+        private readonly HashSet<WeaponClass> _questWeaponClasses = new HashSet<WeaponClass>();
+        private bool _questLivestock;
+        private static readonly Dictionary<Type, List<FieldInfo>> _questItemFields = new Dictionary<Type, List<FieldInfo>>();
+
+        public void RefreshQuestGoods()
+        {
+            _questGoods.Clear();
+            _questWeaponClasses.Clear();
+            _questLivestock = false;
+            if (!AutoTraderConfig.KeepQuestGoodsValue)
+                return;
+            try
+            {
+                var quests = Campaign.Current?.QuestManager?.Quests;
+                if (quests == null)
+                    return;
+                foreach (QuestBase quest in quests)
+                {
+                    if (quest == null || !quest.IsOngoing)
+                        continue;
+                    AddQuestGoods(quest);
+                }
+                AutoTraderHelpers.PrintDebugMessage(" - Quest goods: " + string.Join(", ", _questGoods.Select(x => x.StringId))
+                    + (_questWeaponClasses.Count > 0 ? ", weapon classes " + string.Join(", ", _questWeaponClasses) : "")
+                    + (_questLivestock ? ", livestock" : ""));
+            }
+            catch (Exception e)
+            {
+                AutoTraderHelpers.PrintMessage("RefreshQuestGoods crashed: " + e.ToString());
+            }
+        }
+
+        private void AddQuestGoods(QuestBase quest)
+        {
+            var type = quest.GetType();
+
+            // Any item a quest holds on to, from the game, DLCs or other mods. Rewards are only handed out at the end.
+            foreach (var field in GetQuestItemFields(type))
+            {
+                var value = field.GetValue(quest);
+                if (value is ItemObject item)
+                    _questGoods.Add(item);
+                // Some mods keep the item's id instead, e.g. "_itemId"
+                else if (value is string itemId && !string.IsNullOrEmpty(itemId))
+                    AddQuestGood(MBObjectManager.Instance?.GetObject<ItemObject>(itemId));
+            }
+
+            // Quests that ask for goods without holding the item
+            switch (type.Name)
+            {
+                case "ArmyNeedsSuppliesIssueQuest":
+                    if (GetQuestInt(quest, "_requestedGrainAmount") > 0)
+                        AddQuestGood(DefaultItems.Grain);
+                    if (GetQuestInt(quest, "_requestedWineAmount") > 0)
+                        AddQuestGood(Game.Current?.ObjectManager?.GetObject<ItemObject>("wine"));
+                    if (GetQuestInt(quest, "_requestedLiveStockAmount") > 0)
+                        _questLivestock = true;
+                    break;
+                case "HeadmanNeedsGrainIssueQuest":
+                    AddQuestGood(DefaultItems.Grain);
+                    break;
+                case "GangLeaderNeedsWeaponsIssueQuest":
+                    if (GetQuestField(quest, "_requestedWeaponClass") is WeaponClass weaponClass)
+                        _questWeaponClasses.Add(weaponClass);
+                    break;
+            }
+        }
+
+        private void AddQuestGood(ItemObject item)
+        {
+            if (item != null)
+                _questGoods.Add(item);
+        }
+
+        private static List<FieldInfo> GetQuestItemFields(Type type)
+        {
+            if (_questItemFields.TryGetValue(type, out var fields))
+                return fields;
+            fields = new List<FieldInfo>();
+            for (var t = type; t != null && t != typeof(QuestBase); t = t.BaseType)
+            {
+                foreach (var field in t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    var name = field.Name.ToLowerInvariant().Replace("_", "");
+                    if (name.Contains("reward") || name.Contains("exchange"))
+                        continue;
+                    if (field.FieldType == typeof(ItemObject)
+                        || (field.FieldType == typeof(string) && name.Contains("itemid")))
+                        fields.Add(field);
+                }
+            }
+            _questItemFields[type] = fields;
+            return fields;
+        }
+
+        private static object GetQuestField(QuestBase quest, string fieldName)
+        {
+            for (var t = quest.GetType(); t != null && t != typeof(QuestBase); t = t.BaseType)
+            {
+                var field = t.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                if (field != null)
+                    return field.GetValue(quest);
+            }
+            return null;
+        }
+
+        private static int GetQuestInt(QuestBase quest, string fieldName)
+        {
+            return GetQuestField(quest, fieldName) is int value ? value : 0;
+        }
+
+        /// <summary>
+        /// Quest items (the game never lets them be sold) and, if set, goods an ongoing quest asks for.
+        /// </summary>
+        public bool IsItemQuestGood()
+        {
+            var element = _currentItemRosterElement.EquipmentElement;
+            var item = element.Item;
+            bool result = element.IsQuestItem
+                || _questGoods.Contains(item)
+                || (_questLivestock && AutoTraderHelpers.IsLivestock(item))
+                || (_questWeaponClasses.Count > 0 && item.WeaponComponent?.PrimaryWeapon != null
+                    && _questWeaponClasses.Contains(item.WeaponComponent.PrimaryWeapon.WeaponClass));
+            AutoTraderHelpers.PrintDebugMessage(" - IsQuestGood: " + result.ToString());
+            return result;
         }
 
         /// <summary>
@@ -817,6 +947,9 @@ namespace AutoTrader
             }
             // Filter by lock (locks only protect our own items from being sold)
             if (!_isBuying && IsItemLocked())
+                return true;
+            // Keep what quests need
+            if (!_isBuying && IsItemQuestGood())
                 return true;
 
             // Check if already bought / sold

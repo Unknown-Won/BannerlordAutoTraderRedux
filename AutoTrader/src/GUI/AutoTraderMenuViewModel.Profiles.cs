@@ -79,6 +79,7 @@ namespace AutoTrader
 						BoolSetting("resupplyValue", () => this.ResupplyValue, v => this.ResupplyValue = v),
 						BoolSetting("sellSmithingValue", () => this.SellSmithingValue, v => this.SellSmithingValue = v),
 						BoolSetting("keepSmeltingValue", () => this.KeepSmeltingValue, v => this.KeepSmeltingValue = v),
+						BoolSetting("keepQuestGoodsValue", () => this.KeepQuestGoodsValue, v => this.KeepQuestGoodsValue = v),
 						BoolSetting("resupplyHardwoodValue", () => this.ResupplyHardwoodValue, v => this.ResupplyHardwoodValue = v),
 						BoolSetting("mountTroopsValue", () => this.MountTroopsValue, v => this.MountTroopsValue = v),
 						BoolSetting("mountTroopsWarValue", () => this.MountTroopsWarValue, v => this.MountTroopsWarValue = v),

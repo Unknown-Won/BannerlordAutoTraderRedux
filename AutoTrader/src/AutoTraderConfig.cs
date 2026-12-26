@@ -35,6 +35,8 @@ namespace AutoTrader
         public static bool UseAltATValue { get; set; } = false;
         public static bool SellSmithingValue { get; set; } = true;
         public static bool KeepSmeltingValue { get; set; } = true;
+        // Never sell goods that ongoing quests ask for
+        public static bool KeepQuestGoodsValue { get; set; } = true;
         public static bool ResupplyHardwoodValue { get; set; } = true;
         public static bool MountTroopsValue { get; set; } = true;
         public static bool MountTroopsWarValue { get; set; } = false;
@@ -207,6 +209,10 @@ namespace AutoTrader
                         else if (textReader.Name == "keepSmeltingValue")
                         {
                             AutoTraderConfig.KeepSmeltingValue = Boolean.Parse(textReader.ReadString());
+                        }
+                        else if (textReader.Name == "keepQuestGoodsValue")
+                        {
+                            AutoTraderConfig.KeepQuestGoodsValue = Boolean.Parse(textReader.ReadString());
                         }
                         else if (textReader.Name == "resupplyHardwoodValue")
                         {
@@ -401,6 +407,7 @@ namespace AutoTrader
                 textWriter.WriteElementString("resupplyValue", AutoTraderConfig.ResupplyValue.ToString());
                 textWriter.WriteElementString("sellSmithingValue", AutoTraderConfig.SellSmithingValue.ToString());
                 textWriter.WriteElementString("keepSmeltingValue", AutoTraderConfig.KeepSmeltingValue.ToString());
+                textWriter.WriteElementString("keepQuestGoodsValue", AutoTraderConfig.KeepQuestGoodsValue.ToString());
                 textWriter.WriteElementString("resupplyHardwoodValue", AutoTraderConfig.ResupplyHardwoodValue.ToString());
                 textWriter.WriteElementString("mountTroopsValue", AutoTraderConfig.MountTroopsValue.ToString());
                 textWriter.WriteElementString("mountTroopsWarValue", AutoTraderConfig.MountTroopsWarValue.ToString());
